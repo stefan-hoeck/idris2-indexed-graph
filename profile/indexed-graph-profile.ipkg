@@ -6,8 +6,7 @@ readme     = "README.md"
 license    = "BSD-3 Clause"
 
 sourcedir  = "src"
-depends    = graph
-           , profiler
+depends    = profiler
            , indexed-graph
 
 main       = Main

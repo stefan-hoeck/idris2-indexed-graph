@@ -1,7 +1,6 @@
 module Main
 
 import Data.Bits
-import Data.Graph as G
 import Data.Graph.Indexed as I
 import Data.Graph.Indexed.Query.Util
 import Data.Graph.Indexed.Query.Visited
@@ -64,25 +63,6 @@ insM : Nat -> ArrGr () Nat -> ArrGr () Nat
 insM n (G k g) = G _ $ insNodes g [n]
 
 --------------------------------------------------------------------------------
---          Regular Graph Generation
---------------------------------------------------------------------------------
-
-0 Gr : (e,n : Type) -> Type
-Gr = Data.Graph.Types.Graph
-
-pairs : Nat -> (List $ LNode Nat, List $ LEdge ())
-pairs n =
-  ( gen n $ \n => MkLNode (cast n) n
-  , genMay n $ \x =>
-      if x > 0 then (`MkLEdge` ()) <$> mkEdge (cast x) (cast x - 1) else Nothing)
-
-graph : (List $ LNode Nat, List $ LEdge ()) -> Gr () Nat
-graph (ns,es) = mkGraph ns es
-
-graphN : Nat -> Gr () Nat
-graphN = graph . pairs
-
---------------------------------------------------------------------------------
 --          Visited
 --------------------------------------------------------------------------------
 
@@ -126,13 +106,6 @@ bench = Group "graph_ops"
       , Single "1024"  (basic testMVisited $ allFinsFast 1024)
       , Single "65536" (basic testMVisited $ allFinsFast 65536)
       ]
-  , Group "mkGraph map-based"
-      [ Single "1"     (basic graph $ pairs 1)
-      , Single "10"    (basic graph $ pairs 10)
-      , Single "100"   (basic graph $ pairs 100)
-      , Single "1000"  (basic graph $ pairs 1000)
-      , Single "10000" (basic graph $ pairs 10000)
-      ]
   , Group "mkGraph array-based"
       [ Single "1"     (basic arrGraph $ graphData 1)
       , Single "10"    (basic arrGraph $ graphData 10)
@@ -140,26 +113,12 @@ bench = Group "graph_ops"
       , Single "1000"  (basic arrGraph $ graphData 1000)
       , Single "10000" (basic arrGraph $ graphData 10000)
       ]
-  , Group "lab map-based"
-      [ Single "1"     (basic (`lab` 0)    $ graphN 1)
-      , Single "10"    (basic (`lab` 5)    $ graphN 10)
-      , Single "100"   (basic (`lab` 50)   $ graphN 100)
-      , Single "1000"  (basic (`lab` 500)  $ graphN 1000)
-      , Single "10000" (basic (`lab` 5000) $ graphN 10000)
-      ]
   , Group "lab array-based"
       [ Single "1"     (basic (labM 0)    $ arrGraphN 1)
       , Single "10"    (basic (labM 5)    $ arrGraphN 10)
       , Single "100"   (basic (labM 50)   $ arrGraphN 100)
       , Single "1000"  (basic (labM 500)  $ arrGraphN 1000)
       , Single "10000" (basic (labM 5000) $ arrGraphN 10000)
-      ]
-  , Group "insert map-based"
-      [ Single "1"     (basic (insNode 1 1)     $ graphN 1)
-      , Single "10"    (basic (insNode 11 1)    $ graphN 10)
-      , Single "100"   (basic (insNode 111 1)   $ graphN 100)
-      , Single "1000"  (basic (insNode 1111 1)  $ graphN 1000)
-      , Single "10000" (basic (insNode 11111 1) $ graphN 10000)
       ]
   , Group "insert array-based"
       [ Single "1"     (basic (insM 1) $ arrGraphN 1)
